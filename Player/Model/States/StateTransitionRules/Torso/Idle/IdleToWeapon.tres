@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="IdleToWeaponTransitionRule" load_steps=2 format=3 uid="uid://nlhhoyq2icwc"]
+[gd_resource type="Resource" script_class="IdleToWeaponTransitionRule" format=3 uid="uid://nlhhoyq2icwc"]
 
 [ext_resource type="Script" uid="uid://dwls0ev7qy47i" path="res://Player/Model/States/StateTransitionRules/Torso/Idle/IdleToWeapon.gd" id="1_erhbv"]
 

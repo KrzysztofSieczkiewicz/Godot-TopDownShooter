@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RemainRunningTransitionRule" load_steps=2 format=3 uid="uid://cfnfrbudxrs3c"]
+[gd_resource type="Resource" script_class="RunToRunTransitionRule" format=3 uid="uid://cfnfrbudxrs3c"]
 
 [ext_resource type="Script" uid="uid://b31blm3qllmwm" path="res://Player/Model/States/StateTransitionRules/Locomotion/Run/RunToRun.gd" id="1_3e8c6"]
 

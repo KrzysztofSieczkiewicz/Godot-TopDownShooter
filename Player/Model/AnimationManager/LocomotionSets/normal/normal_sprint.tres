@@ -12,4 +12,7 @@ animation_blending_time = 2.0
 animations = Dictionary[int, StringName]({
 0: &"sprint_f"
 })
+_baked_radians = PackedFloat32Array(0)
+_baked_names = Array[StringName]([&"sprint_f"])
+_baked_speeds = PackedFloat32Array(10)
 metadata/_custom_type_script = "uid://c1uwjbvdkt0vi"

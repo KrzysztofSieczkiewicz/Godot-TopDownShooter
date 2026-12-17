@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SprintToWalkTransitionRule" load_steps=2 format=3 uid="uid://bpo3ws4bdaiho"]
+[gd_resource type="Resource" script_class="SprintToWalkTransitionRule" format=3 uid="uid://bpo3ws4bdaiho"]
 
 [ext_resource type="Script" uid="uid://bmkhnai12up0c" path="res://Player/Model/States/StateTransitionRules/Locomotion/Sprint/SprintToWalk.gd" id="1_bpgfc"]
 

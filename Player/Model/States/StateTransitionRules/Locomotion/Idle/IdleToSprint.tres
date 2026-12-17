@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="IdleToSprintTransitionRule" load_steps=2 format=3 uid="uid://dpdh8xn88rlea"]
+[gd_resource type="Resource" script_class="IdleToSprintTransitionRule" format=3 uid="uid://dpdh8xn88rlea"]
 
 [ext_resource type="Script" uid="uid://cisg7ih7dwwkh" path="res://Player/Model/States/StateTransitionRules/Locomotion/Idle/IdleToSprint.gd" id="1_qr5uf"]
 

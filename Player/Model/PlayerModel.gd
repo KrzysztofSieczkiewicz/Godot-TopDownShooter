@@ -1,16 +1,15 @@
 class_name PlayerModel extends Node3D
 
 @onready var player_controller = $".."
-@onready var skeleton = $HumanoidSkeleton as Skeleton3D
-@onready var animator = $SkeletonAnimator as AnimationPlayer
-@onready var state_manager = $PlayerStateManager as PlayerStateManager
-@onready var animation_manager = $PlayerAnimationManager as AnimationManager
+@onready var skeleton: Skeleton3D = $HumanoidSkeleton
+@onready var state_manager: PlayerStateManager = $PlayerStateManager
+@onready var animation_manager: AnimationManager = $PlayerAnimationManager
 
 var CURRENT_MOVESET: ILocomotionLibrary = load("res://Player/Model/AnimationManager/LocomotionLibraries/normal.tres")
 
 
 func _ready() -> void:
-	state_manager.init(player_controller, animator);
+	state_manager.init(player_controller, animation_manager.locomotion_animation_player);
 	animation_manager.init(skeleton)
 
 func update(input: PlayerInput, delta: float) -> void:
