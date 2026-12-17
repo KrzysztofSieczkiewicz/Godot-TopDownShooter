@@ -74,14 +74,17 @@ func _bake_all_angles_in_radians():
 			_baked_speeds.append(directional_speeds.get(deg, base_speed))
 
 
-func _init(): # Safety check
+func _init():
 	if _baked_names.is_empty() and not animations.is_empty():
 		_bake_all_angles_in_radians()
 
+
+### Returns current animation data based on current facing/movement angle
+### Mutates the provided out_"result" arg to avoid init overhead
 func update_motion_data(angle_rad: float, out_result: LocomotionResult) -> void:
 	
 	var closest_idx = _get_closest_index(angle_rad)
-		
+	
 	out_result.animation_name = _baked_names[closest_idx]
 	out_result.angle_rad = _baked_radians[closest_idx]
 	out_result.speed = _baked_speeds[closest_idx]

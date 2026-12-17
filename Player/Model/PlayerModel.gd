@@ -14,7 +14,7 @@ func _ready() -> void:
 
 func update(input: PlayerInput, delta: float) -> void:
 	state_manager.update(input, delta)
-	
+		
 	# TODO: Implement proper gear logic
 	var move = _get_move(HumanStates.LOCOMOTION_GEAR.SLOW)
 	

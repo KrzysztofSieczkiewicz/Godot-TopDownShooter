@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="ILocomotionSet" format=3 uid="uid://chnphlksq3sp2"]
 
-[ext_resource type="Script" uid="uid://c1uwjbvdkt0vi" path="res://Player/Model/AnimationManager/LocomotionSets/ILocomotionSet.gd" id="1_sxjwl"]
+[ext_resource type="Script" uid="uid://c1uwjbvdkt0vi" path="res://Player/Model/AnimationManager/LocomotionSets/ILocomotionSet.gd" id="1_moej7"]
 
 [resource]
-script = ExtResource("1_sxjwl")
+script = ExtResource("1_moej7")
 base_speed = 3.0
 acceleration = 0.1
 decceleration = 0.5
@@ -12,13 +12,13 @@ animations = Dictionary[int, StringName]({
 0: &"walking_f",
 45: &"walking_fr",
 90: &"walking_r",
-135: &"walking_b",
+135: &"walking_br",
 180: &"walking_b",
-225: &"walking_br",
-270: &"walking_r",
-315: &"walking_fr"
+225: &"walking_bl",
+270: &"walking_l",
+315: &"walking_fl"
 })
 _baked_radians = PackedFloat32Array(0, 0.7853982, 1.5707964, 2.3561945, 3.1415927, 3.9269907, 4.712389, 5.497787)
-_baked_names = Array[StringName]([&"walking_f", &"walking_fr", &"walking_r", &"walking_b", &"walking_b", &"walking_br", &"walking_r", &"walking_fr"])
+_baked_names = Array[StringName]([&"walking_f", &"walking_fr", &"walking_r", &"walking_br", &"walking_b", &"walking_bl", &"walking_l", &"walking_fl"])
 _baked_speeds = PackedFloat32Array(3, 3, 3, 3, 3, 3, 3, 3)
 metadata/_custom_type_script = "uid://c1uwjbvdkt0vi"

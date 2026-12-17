@@ -21,11 +21,8 @@ func update_locomotion(
 		delta: float):
 	
 	var local_velocity = facing_basis.inverse() * world_velocity
+	var current_move_angle = atan2(local_velocity.x, -local_velocity.z)
 	
-	var current_move_angle = Vector2(local_velocity.x, local_velocity.z).angle()
-	#var current_move_angle = Vector3.FORWARD.signed_angle_to(local_velocity, Vector3.UP)
-	#var current_move_angle = atan2(-local_velocity.x, -local_velocity.z)
-		
 	moveset.update_motion_data(current_move_angle, _locomotion_buffer)
 	#var compensation_angle_rad = wrapf(move_angle_rad - _locomotion_buffer.angle_rad, -PI, PI)
 	
@@ -39,8 +36,7 @@ func update_locomotion(
 	_visual_pivot.rotation.y = new_rotation_rad
 
 	_update_speed_scaling(world_velocity.length(), _locomotion_buffer.speed)
-	#_play_synced(_locomotion_buffer.animation_name, moveset.animation_blending_time)
-	_play_synced("walking_f", moveset.animation_blending_time)
+	_play_synced(_locomotion_buffer.animation_name, moveset.animation_blending_time)
 
 
 func _update_speed_scaling(char_speed: float, anim_move_speed: float):
@@ -61,8 +57,8 @@ func _update_speed_scaling(char_speed: float, anim_move_speed: float):
 # TODO: organize the code around moving the mesh as skeleton children
 func adjust_mesh_rotation(
 	target_angle_rad: float,  # desired rotation
-	current_rot_rad: float, # current mesh rotation
-	flexibility_coeff: float,     # how responsive should the rotation be
+	current_rot_rad: float,   # current mesh rotation
+	flexibility_coeff: float, # how responsive should the rotation be
 	delta: float) -> float:
 	
 	return lerp_angle(
@@ -82,6 +78,6 @@ func _play_synced(anim_name: String, blending_time: float = 0):
 		current_pos = locomotion_animation_player.current_animation_position
 
 	# rewind the new animation to the exact same spot so the feet can theoretically match
-	# This assumes your walk/run/strafe clips are all the same length and start on the same foot
+	# This assumes walk/run/strafe animations are all the same length and start on the same foot
 	locomotion_animation_player.play("Humanoid_normal/" + anim_name, blending_time)
 	locomotion_animation_player.seek(current_pos)
