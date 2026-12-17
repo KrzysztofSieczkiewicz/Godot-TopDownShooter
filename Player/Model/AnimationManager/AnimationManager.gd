@@ -1,17 +1,19 @@
 class_name AnimationManager
 extends Node
 
-@onready var locomotion_animation_player = $LocomotionAnimator
-@onready var torso_animation_player = $TorsoAnimator
+@onready var locomotion_animation_player: AnimationPlayer = $LocomotionAnimator
+@onready var torso_animation_player: AnimationPlayer = $TorsoAnimator
 
+var _skeleton: Skeleton3D
 var _visual_pivot: Node3D
 
 
 var _locomotion_buffer := ILocomotionSet.LocomotionResult.new() # Stores LocomotionSet data for current heading
 
 
-func init(skeleton_pivot: Node3D):
-	_visual_pivot = skeleton_pivot
+func init(visual_pivot: Node3D, skeleton: Skeleton3D):
+	_visual_pivot = visual_pivot
+	_skeleton = skeleton
 
 
 func update_locomotion(
@@ -20,23 +22,27 @@ func update_locomotion(
 		facing_basis: Basis,
 		delta: float):
 	
+	var old_animation = _locomotion_buffer.animation_name
+	
 	var local_velocity = facing_basis.inverse() * world_velocity
 	var current_move_angle = atan2(local_velocity.x, -local_velocity.z)
 	
 	moveset.update_motion_data(current_move_angle, _locomotion_buffer)
 	#var compensation_angle_rad = wrapf(move_angle_rad - _locomotion_buffer.angle_rad, -PI, PI)
 	
-	var mesh_offset = wrapf(current_move_angle - _locomotion_buffer.angle_rad, -PI, PI)
+	var mesh_offset = -1 * wrapf(current_move_angle - _locomotion_buffer.angle_rad, -PI, PI)
 		
 	var new_rotation_rad = adjust_mesh_rotation(
 		mesh_offset,
 		_visual_pivot.rotation.y,
 		10,
 		delta)
+	
 	_visual_pivot.rotation.y = new_rotation_rad
-
+	
 	_update_speed_scaling(world_velocity.length(), _locomotion_buffer.speed)
-	_play_synced(_locomotion_buffer.animation_name, moveset.animation_blending_time)
+	if _locomotion_buffer.animation_name != old_animation:
+		_play_synced(_locomotion_buffer.animation_name, moveset.animation_blending_time)
 
 
 func _update_speed_scaling(char_speed: float, anim_move_speed: float):
@@ -58,20 +64,20 @@ func _update_speed_scaling(char_speed: float, anim_move_speed: float):
 func adjust_mesh_rotation(
 	target_angle_rad: float,  # desired rotation
 	current_rot_rad: float,   # current mesh rotation
-	flexibility_coeff: float, # how responsive should the rotation be
+	responsitivity_coeff: float, # how responsive should the rotation be
 	delta: float) -> float:
 	
 	return lerp_angle(
 		current_rot_rad, 
-		-target_angle_rad, # TODO: find a better place for this '-' sign
-		flexibility_coeff * delta
+		target_angle_rad,
+		responsitivity_coeff * delta
 	)
 
 ### TODO: go through this - maybe find a more flexible approach so animations doesn't need to match in length and stride
 func _play_synced(anim_name: String, blending_time: float = 0):
 	if locomotion_animation_player.current_animation == anim_name:
 		return
-	
+		
 	# Save the current animation progress (e.g., 0.4 seconds into the step)
 	var current_pos = 0
 	if locomotion_animation_player.current_animation:
