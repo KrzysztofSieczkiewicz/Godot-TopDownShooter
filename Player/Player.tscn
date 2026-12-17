@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://c3l3vxp17wy7"]
 
-[ext_resource type="PackedScene" uid="uid://cgicskpkmfb4x" path="res://Player/Visuals/PlayerVisuals.tscn" id="1_hj83c"]
 [ext_resource type="Script" uid="uid://hg4queyeuvns" path="res://Player/PlayerController.gd" id="1_xg7mr"]
 [ext_resource type="PackedScene" uid="uid://dhjiyo6ylq7of" path="res://Player/Model/PlayerModel.tscn" id="3_avma8"]
 [ext_resource type="Script" uid="uid://crjt1v4v0copo" path="res://UI/Scripts/debug_panel.gd" id="5_82ajl"]
@@ -76,10 +75,6 @@ radius = 0.185
 [node name="Player" type="CharacterBody3D" unique_id=1824633369]
 transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
 script = ExtResource("1_xg7mr")
-
-[node name="Visuals" parent="." unique_id=1999639870 instance=ExtResource("1_hj83c")]
-transform = Transform3D(1, 8.74228e-08, 8.74228e-08, -8.74228e-08, 1.31134e-07, 1, 8.74228e-08, -1, 1.31134e-07, 0, 0, 0)
-visible = false
 
 [node name="Collider" type="CollisionShape3D" parent="." unique_id=1514769852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.888483, 0)

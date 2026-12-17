@@ -11,8 +11,8 @@ extends CharacterBody3D
 @export var DECELERATION: float = 0.5
 @export var JUMP_VELOCITY: float = 20
 
-@onready var model = $Model as PlayerModel
-@onready var visuals = $Visuals as PlayerVisuals
+### TODO: CONSIDER: add separate Visuals from Model (get skeleton from model and assign mesh/skin from visuals)
+@onready var model: PlayerModel = $Model
 @onready var input_manager = $InputManager
 
 @onready var COLLIDER_ANIMATOR = $ColliderAnimator ### TODO: Collider animator will be removed later on -> the solution will be to create 3D collision shape matching the character skeleton and then deform them using Character skeleton via RemoteTransform3D or BoneAttachment
@@ -26,7 +26,6 @@ func _ready() -> void:
 	var level_node = get_parent()
 	level_node.connect("mouse_world_intersection", Callable(self, "handle_look_at"))
 	
-	visuals.accept_skeleton(model.skeleton) # Tie visuals mesh/skin with model skeleton
 	CROUCH_SHAPECAST.add_exception($'.') # Exclude player from crouching collision detection
 
 func _physics_process(delta: float) -> void:
