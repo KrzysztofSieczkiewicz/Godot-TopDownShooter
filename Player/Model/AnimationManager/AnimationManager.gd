@@ -45,7 +45,7 @@ func update_locomotion(
 		_play_synced(_locomotion_buffer.animation_name, moveset.animation_blending_time)
 
 
-
+# TODO: make frame independent
 func _update_speed_scaling(char_speed: float, anim_move_speed: float):
 	if anim_move_speed <= 0.001: 
 		locomotion_animation_player.speed_scale = 1.0
@@ -73,18 +73,27 @@ func adjust_mesh_rotation(
 		target_angle_rad,
 		responsitivity_coeff * delta
 	)
+	
+func _damp_angle(current: float, target: float, stiffness: float, delta: float) -> float:
+	var weight := 1.0 - exp(-stiffness * delta)
+	return lerp_angle(current, target, weight)
 
-### TODO: go through this - maybe find a more flexible approach so animations doesn't need to match in length and stride
-func _play_synced(anim_name: String, blending_time: float = 0):
-	if locomotion_animation_player.current_animation == anim_name:
+
+func _play_synced(anim_name: String, blending_time: float = 0.0):
+	var current_name := locomotion_animation_player.current_animation
+	var full_name: String = "Humanoid_normal/" + anim_name # var full_name: String = anim_prefix + anim_name
+	
+	if current_name == full_name:
 		return
-		
-	# Save the current animation progress (e.g., 0.4 seconds into the step)
-	var current_pos := 0.0
-	if locomotion_animation_player.current_animation:
-		current_pos = locomotion_animation_player.current_animation_position
+	
+	var anim_phase := 0.0
+	if current_name:
+		var current_length: float = locomotion_animation_player.current_animation_length
+		if current_length > 0.0001:
+			anim_phase = fposmod(locomotion_animation_player.current_animation_position / current_length, 1.0)
 
-	# rewind the new animation to the exact same spot so the feet can theoretically match
-	# This assumes walk/run/strafe animations are all the same length and start on the same foot
-	locomotion_animation_player.play("Humanoid_normal/" + anim_name, blending_time)
-	locomotion_animation_player.seek(current_pos)
+	locomotion_animation_player.play(full_name, blending_time)
+
+	var next_anim := locomotion_animation_player.get_animation(full_name)
+	if next_anim:
+		locomotion_animation_player.seek(anim_phase * next_anim.length, true)
