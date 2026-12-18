@@ -17,10 +17,10 @@ func init(visual_pivot: Node3D, skeleton: Skeleton3D):
 
 
 func update_locomotion(
-		moveset: ILocomotionSet,
-		world_velocity: Vector3, 
-		facing_basis: Basis,
-		delta: float):
+	moveset: ILocomotionSet,
+	world_velocity: Vector3, 
+	facing_basis: Basis,
+	delta: float):
 	
 	var old_animation = _locomotion_buffer.animation_name
 	
@@ -43,6 +43,7 @@ func update_locomotion(
 	_update_speed_scaling(world_velocity.length(), _locomotion_buffer.speed)
 	if _locomotion_buffer.animation_name != old_animation:
 		_play_synced(_locomotion_buffer.animation_name, moveset.animation_blending_time)
+
 
 
 func _update_speed_scaling(char_speed: float, anim_move_speed: float):
@@ -79,7 +80,7 @@ func _play_synced(anim_name: String, blending_time: float = 0):
 		return
 		
 	# Save the current animation progress (e.g., 0.4 seconds into the step)
-	var current_pos = 0
+	var current_pos := 0.0
 	if locomotion_animation_player.current_animation:
 		current_pos = locomotion_animation_player.current_animation_position
 
