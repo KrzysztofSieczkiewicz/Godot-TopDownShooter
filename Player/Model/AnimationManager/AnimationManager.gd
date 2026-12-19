@@ -1,6 +1,8 @@
 class_name AnimationManager
 extends Node
 
+@export var cursor_responsiveness := 50.0
+
 @onready var locomotion_animation_player: AnimationPlayer = $LocomotionAnimator
 @onready var torso_animation_player: AnimationPlayer = $TorsoAnimator
 
@@ -10,69 +12,108 @@ var _visual_pivot: Node3D
 
 var _locomotion_buffer := ILocomotionSet.LocomotionResult.new() # Stores LocomotionSet data for current heading
 
+var _locom_angle_compensation_base: float = 0.0 ### When locomotion animation switches - what is the base angle the switching starts from
+var _locom_blend_time_remaining: float = 0.0
+var _locom_blend_duration: float = 0.0
+
+const REVERSAL_ANGLE_THRESHOLD := PI * 0.85
+const MAX_COMPENSATION_RAD := PI * 0.5
+
 
 func init(visual_pivot: Node3D, skeleton: Skeleton3D):
 	_visual_pivot = visual_pivot
 	_skeleton = skeleton
 
 
+### TODO: introduce animation heading - in which direction (angle) is the animated person facing (for unrotated animation)
+### Then you rotate only by "heading angle" difference instead of full rotation
 func update_locomotion(
 	moveset: ILocomotionSet,
 	world_velocity: Vector3, 
 	facing_basis: Basis,
-	delta: float):
+	delta: float
+) -> void:
+	var local_velocity: Vector3 = facing_basis.inverse() * world_velocity
+	var movement_angle: float = atan2(local_velocity.x, -local_velocity.z)
 	
-	var old_animation = _locomotion_buffer.animation_name
+	var prev_anim_name: String = _locomotion_buffer.animation_name
+	var prev_anim_angle: float = _locomotion_buffer.angle_rad
+	moveset.update_motion_data(movement_angle, _locomotion_buffer)
+	var new_anim_name: String = _locomotion_buffer.animation_name
+	var new_anim_angle: float = _locomotion_buffer.angle_rad
 	
-	var local_velocity = facing_basis.inverse() * world_velocity
-	var current_move_angle = atan2(local_velocity.x, -local_velocity.z)
+	var current_angle_compensation: float = _calc_angular_compensation(
+		_locom_blend_duration, 
+		_locom_blend_time_remaining, 
+		_locom_angle_compensation_base
+	)
 	
-	moveset.update_motion_data(current_move_angle, _locomotion_buffer)
-	#var compensation_angle_rad = wrapf(move_angle_rad - _locomotion_buffer.angle_rad, -PI, PI)
-	
-	var mesh_offset = -1 * wrapf(current_move_angle - _locomotion_buffer.angle_rad, -PI, PI)
+	# On animation change
+	if new_anim_name != prev_anim_name:
+		var blend_time: float = moveset.animation_blending_time ### TODO: handle moveset changing
+		var angle_delta: float = angle_difference(new_anim_angle, prev_anim_angle)
 		
-	var new_rotation_rad = adjust_mesh_rotation(
-		mesh_offset,
-		_visual_pivot.rotation.y,
-		10,
-		delta)
+		_locom_angle_compensation_base = _compute_next_compensation_base(
+			current_angle_compensation,
+			angle_delta
+		)
+		_locom_blend_duration = blend_time
+		_locom_blend_time_remaining = blend_time
+		current_angle_compensation = _calc_angular_compensation(
+			_locom_blend_duration, 
+			_locom_blend_time_remaining, 
+			_locom_angle_compensation_base
+		)
+		_play_synced(new_anim_name, blend_time)
 	
-	_visual_pivot.rotation.y = new_rotation_rad
+	# Compensate sub-animation-switch-angle movement
+	var target_pivot_y: float = wrapf(
+		-movement_angle + new_anim_angle + current_angle_compensation,
+		-PI,
+		PI
+	)
+	var t: float = 1.0 - exp(-cursor_responsiveness * delta)
+	_visual_pivot.rotation.y = lerp_angle(_visual_pivot.rotation.y, target_pivot_y, t)
 	
-	_update_speed_scaling(world_velocity.length(), _locomotion_buffer.speed)
-	if _locomotion_buffer.animation_name != old_animation:
-		_play_synced(_locomotion_buffer.animation_name, moveset.animation_blending_time)
+	_locom_blend_time_remaining = maxf(_locom_blend_time_remaining - delta, 0.0)
+	_update_speed_scaling(world_velocity.length(), _locomotion_buffer.speed, delta)
+
+### Rework and review again
+func _compute_next_compensation_base(current_comp: float, slot_delta: float) -> float:
+	# Near-180° flips sit on the ±PI ambiguity seam; let the animation crossfade carry them.
+	if absf(slot_delta) >= REVERSAL_ANGLE_THRESHOLD:
+		return 0.0
+
+	var combined: float = wrapf(current_comp + slot_delta, -PI, PI)
+	if absf(combined) >= REVERSAL_ANGLE_THRESHOLD:
+		return signf(combined) * MAX_COMPENSATION_RAD
+
+	return clampf(combined, -MAX_COMPENSATION_RAD, MAX_COMPENSATION_RAD)
+
+### Review
+func _calc_angular_compensation(
+	blend_duration: float,
+	blend_time_remaining: float,
+	curr_blend_ang_compensation: float
+) -> float:
+	if blend_duration <= 0.0 or blend_time_remaining <= 0.0:
+		return 0.0
+	var progress: float = 1.0 - (blend_time_remaining / blend_duration)
+	return curr_blend_ang_compensation * (1.0 - smoothstep(0.0, 1.0, progress))
 
 
-# TODO: make frame independent
-func _update_speed_scaling(char_speed: float, anim_move_speed: float):
-	if anim_move_speed <= 0.001: 
+func _update_speed_scaling(char_speed: float, anim_move_speed: float, delta: float) -> void:
+	if anim_move_speed <= 0.001:
 		locomotion_animation_player.speed_scale = 1.0
 		return
-	
-	var target_scale = char_speed / anim_move_speed
-	
+
+	var target_scale := char_speed / anim_move_speed
 	locomotion_animation_player.speed_scale = move_toward(
-		locomotion_animation_player.speed_scale, 
-		target_scale, 
-		0.05
+		locomotion_animation_player.speed_scale,
+		target_scale,
+		delta
 	)
 
-
-# TODO: work on this - most calculations overlap with update_locomotion
-# TODO: organize the code around moving the mesh as skeleton children
-func adjust_mesh_rotation(
-	target_angle_rad: float,  # desired rotation
-	current_rot_rad: float,   # current mesh rotation
-	responsitivity_coeff: float, # how responsive should the rotation be
-	delta: float) -> float:
-	
-	return lerp_angle(
-		current_rot_rad, 
-		target_angle_rad,
-		responsitivity_coeff * delta
-	)
 	
 func _damp_angle(current: float, target: float, stiffness: float, delta: float) -> float:
 	var weight := 1.0 - exp(-stiffness * delta)
