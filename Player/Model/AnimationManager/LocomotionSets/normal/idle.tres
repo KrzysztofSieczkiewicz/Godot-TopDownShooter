@@ -1,16 +1,23 @@
 [gd_resource type="Resource" script_class="ILocomotionSet" format=3 uid="uid://tjencktd0xj5"]
 
+[ext_resource type="Script" uid="uid://ypihbo3f6yyn" path="res://Player/Model/AnimationManager/LocomotionSets/LocomotionAnimation.gd" id="1_cy8d5"]
 [ext_resource type="Script" uid="uid://c1uwjbvdkt0vi" path="res://Player/Model/AnimationManager/LocomotionSets/ILocomotionSet.gd" id="1_vpqmq"]
+
+[sub_resource type="Resource" id="Resource_c8gp5"]
+script = ExtResource("1_cy8d5")
+animation_name = &"idle"
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
 
 [resource]
 script = ExtResource("1_vpqmq")
 acceleration = 0.2
 decceleration = 0.2
 is_multidirectional = false
-animations = Dictionary[int, StringName]({
-0: &"idle"
+animations = Dictionary[int, ExtResource("1_cy8d5")]({
+0: SubResource("Resource_c8gp5")
 })
 _baked_radians = PackedFloat32Array(0)
-_baked_names = Array[StringName]([&"idle"])
+_baked_names = Array[StringName]([&"ide"])
+_baked_headings = PackedFloat32Array(0)
 _baked_speeds = PackedFloat32Array(0)
 metadata/_custom_type_script = "uid://c1uwjbvdkt0vi"

@@ -1,6 +1,12 @@
 [gd_resource type="Resource" script_class="ILocomotionSet" format=3 uid="uid://bpb4tyf4o63ah"]
 
 [ext_resource type="Script" uid="uid://c1uwjbvdkt0vi" path="res://Player/Model/AnimationManager/LocomotionSets/ILocomotionSet.gd" id="1_ifpqg"]
+[ext_resource type="Script" uid="uid://ypihbo3f6yyn" path="res://Player/Model/AnimationManager/LocomotionSets/LocomotionAnimation.gd" id="1_qoq7j"]
+
+[sub_resource type="Resource" id="Resource_l2xj3"]
+script = ExtResource("1_qoq7j")
+animation_name = &"running"
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
 
 [resource]
 script = ExtResource("1_ifpqg")
@@ -8,17 +14,10 @@ base_speed = 6.0
 acceleration = 0.1
 decceleration = 0.25
 animation_blending_time = 3.0
-animations = Dictionary[int, StringName]({
-0: &"run_f",
-45: &"run_fr",
-90: &"run_r",
-135: &"run_br",
-180: &"run_b",
-225: &"run_bl",
-270: &"run_l",
-315: &"run_fl"
+animations = Dictionary[int, ExtResource("1_qoq7j")]({
+0: SubResource("Resource_l2xj3")
 })
-_baked_radians = PackedFloat32Array(0, 0.7853982, 1.5707964, 2.3561945, 3.1415927, 3.9269907, 4.712389, 5.497787)
-_baked_names = Array[StringName]([&"run_f", &"run_fr", &"run_r", &"run_br", &"run_b", &"run_bl", &"run_l", &"run_fl"])
-_baked_speeds = PackedFloat32Array(6, 6, 6, 6, 6, 6, 6, 6)
+_baked_radians = PackedFloat32Array(0)
+_baked_headings = PackedFloat32Array(0)
+_baked_speeds = PackedFloat32Array(6)
 metadata/_custom_type_script = "uid://c1uwjbvdkt0vi"

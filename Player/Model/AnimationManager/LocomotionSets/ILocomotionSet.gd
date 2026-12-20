@@ -6,6 +6,7 @@ extends Resource
 class LocomotionResult:
 	var animation_name: StringName
 	var angle_rad: float
+	var heading_rad: float
 	var speed: float
 
 
@@ -17,12 +18,12 @@ class LocomotionResult:
 @export var animation_blending_time: float
 
 @export_group("Animations")
-@export var animations: Dictionary[int, StringName] = {}: ## Mapping of angle to animation name
+@export var animations: Dictionary[int, LocomotionAnimation] = {}: ## Mapping of angle to animation name
 	set(value):
 		animations = value
 		_bake_all_angles_in_radians()
 		notify_property_list_changed()
-		
+
 @export var directional_speeds: Dictionary[int, float] = {}: ## Optional: Mapping of angles to specific speeds
 	set(value):
 		directional_speeds = value
@@ -31,6 +32,7 @@ class LocomotionResult:
 
 @export_storage var _baked_radians: PackedFloat32Array = []
 @export_storage var _baked_names: Array[StringName] = []
+@export_storage var _baked_headings: PackedFloat32Array = []
 @export_storage var _baked_speeds: PackedFloat32Array = []
 
 
@@ -55,13 +57,15 @@ func _get_configuration_warnings() -> PackedStringArray:
 func _bake_all_angles_in_radians():
 	_baked_radians.clear()
 	_baked_names.clear()
+	_baked_headings.clear()
 	_baked_speeds.clear()
 	
 	if not is_multidirectional: # Handle single directional locomotion
 		var key = 0 if animations.has(0) else animations.keys()[0]
 		_baked_radians.append(0.0)
-		_baked_names.append(animations[key])
-		_baked_speeds.append(directional_speeds.get(key, base_speed))
+		_baked_names.append(animations[key].animation_name)
+		_baked_headings.append(deg_to_rad(animations[key].animation_heading_deg))
+		_baked_speeds.append(base_speed)
 		return
 	else: # Handle multi directional locomotion
 		var sorted_degs = animations.keys()
@@ -70,8 +74,9 @@ func _bake_all_angles_in_radians():
 		for deg in sorted_degs:
 			var rad = deg_to_rad(deg) # Resource 90deg (Counter-Clockwise) = -1.57rad (Counter-Clockwise)
 			_baked_radians.append(rad)
-			_baked_names.append(animations[deg])
-			_baked_speeds.append(directional_speeds.get(deg, base_speed))
+			_baked_names.append(animations[deg].animation_name)
+			_baked_headings.append(deg_to_rad(animations[deg].animation_heading_deg))
+			_baked_speeds.append(base_speed * animations[deg].speed_coefficient)
 
 
 func _init():
@@ -87,6 +92,7 @@ func update_motion_data(angle_rad: float, out_result: LocomotionResult) -> void:
 	
 	out_result.animation_name = _baked_names[closest_idx]
 	out_result.angle_rad = _baked_radians[closest_idx]
+	out_result.heading_rad = _baked_headings[closest_idx]
 	out_result.speed = _baked_speeds[closest_idx]
 
 

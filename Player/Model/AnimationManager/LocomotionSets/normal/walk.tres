@@ -1,6 +1,53 @@
 [gd_resource type="Resource" script_class="ILocomotionSet" format=3 uid="uid://chnphlksq3sp2"]
 
+[ext_resource type="Script" uid="uid://ypihbo3f6yyn" path="res://Player/Model/AnimationManager/LocomotionSets/LocomotionAnimation.gd" id="1_7slut"]
 [ext_resource type="Script" uid="uid://c1uwjbvdkt0vi" path="res://Player/Model/AnimationManager/LocomotionSets/ILocomotionSet.gd" id="1_moej7"]
+
+[sub_resource type="Resource" id="Resource_6qgsp"]
+script = ExtResource("1_7slut")
+animation_name = &"walking_f"
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
+
+[sub_resource type="Resource" id="Resource_nb5oq"]
+script = ExtResource("1_7slut")
+animation_name = &"walking_fr"
+animation_heading_deg = 45.0
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
+
+[sub_resource type="Resource" id="Resource_7slut"]
+script = ExtResource("1_7slut")
+animation_name = &"walking_r"
+animation_heading_deg = 90.0
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
+
+[sub_resource type="Resource" id="Resource_x6sj8"]
+script = ExtResource("1_7slut")
+animation_name = &"walking_br"
+animation_heading_deg = 315.0
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
+
+[sub_resource type="Resource" id="Resource_8v56c"]
+script = ExtResource("1_7slut")
+animation_name = &"walking_b"
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
+
+[sub_resource type="Resource" id="Resource_7enhp"]
+script = ExtResource("1_7slut")
+animation_name = &"walking_bl"
+animation_heading_deg = 45.0
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
+
+[sub_resource type="Resource" id="Resource_yco5h"]
+script = ExtResource("1_7slut")
+animation_name = &"walking_l"
+animation_heading_deg = 270.0
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
+
+[sub_resource type="Resource" id="Resource_o6wqb"]
+script = ExtResource("1_7slut")
+animation_name = &"walking_fl"
+animation_heading_deg = 315.0
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
 
 [resource]
 script = ExtResource("1_moej7")
@@ -8,17 +55,17 @@ base_speed = 3.0
 acceleration = 0.1
 decceleration = 0.5
 animation_blending_time = 0.4
-animations = Dictionary[int, StringName]({
-0: &"walking_f",
-45: &"walking_fr",
-90: &"walking_r",
-135: &"walking_br",
-180: &"walking_b",
-225: &"walking_bl",
-270: &"walking_l",
-315: &"walking_fl"
+animations = Dictionary[int, ExtResource("1_7slut")]({
+0: SubResource("Resource_6qgsp"),
+45: SubResource("Resource_nb5oq"),
+90: SubResource("Resource_7slut"),
+135: SubResource("Resource_x6sj8"),
+180: SubResource("Resource_8v56c"),
+225: SubResource("Resource_7enhp"),
+270: SubResource("Resource_yco5h"),
+315: SubResource("Resource_o6wqb")
 })
 _baked_radians = PackedFloat32Array(0, 0.7853982, 1.5707964, 2.3561945, 3.1415927, 3.9269907, 4.712389, 5.497787)
-_baked_names = Array[StringName]([&"walking_f", &"walking_fr", &"walking_r", &"walking_br", &"walking_b", &"walking_bl", &"walking_l", &"walking_fl"])
+_baked_headings = PackedFloat32Array(0, 0.7853982, 1.5707964, 5.497787, 0, 0.7853982, 4.712389, 5.497787)
 _baked_speeds = PackedFloat32Array(3, 3, 3, 3, 3, 3, 3, 3)
 metadata/_custom_type_script = "uid://c1uwjbvdkt0vi"

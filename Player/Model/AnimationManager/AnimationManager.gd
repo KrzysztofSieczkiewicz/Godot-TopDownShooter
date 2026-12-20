@@ -25,8 +25,6 @@ func init(visual_pivot: Node3D, skeleton: Skeleton3D):
 	_skeleton = skeleton
 
 
-### TODO: introduce animation heading - in which direction (angle) is the animated person facing (for unrotated animation)
-### Then you rotate only by "heading angle" difference instead of full rotation
 func update_locomotion(
 	moveset: ILocomotionSet,
 	world_velocity: Vector3, 
@@ -36,10 +34,32 @@ func update_locomotion(
 	var local_velocity: Vector3 = facing_basis.inverse() * world_velocity
 	var movement_angle: float = atan2(local_velocity.x, -local_velocity.z)
 	
+	var curr_anim_name: String = _locomotion_buffer.animation_name
+	var curr_anim_heading: float = _locomotion_buffer.heading_rad
+	var curr_anim_angle: float = _locomotion_buffer.angle_rad
+	moveset.update_motion_data(movement_angle, _locomotion_buffer)
+	var new_anim_name: String = _locomotion_buffer.animation_name
+	var new_anim_heading: float = _locomotion_buffer.heading_rad 
+	var new_anim_angle: float = _locomotion_buffer.angle_rad
+
+
+### TODO: introduce animation heading - in which direction (angle) is the animated person facing (for unrotated animation)
+### Then you rotate only by "heading angle" difference instead of full rotation
+func update_locomotion_old(
+	moveset: ILocomotionSet,
+	world_velocity: Vector3, 
+	facing_basis: Basis,
+	delta: float
+) -> void:
+	var local_velocity: Vector3 = facing_basis.inverse() * world_velocity
+	var movement_angle: float = atan2(local_velocity.x, -local_velocity.z)
+	
 	var prev_anim_name: String = _locomotion_buffer.animation_name
+	var prev_anim_heading: float = _locomotion_buffer.heading_rad
 	var prev_anim_angle: float = _locomotion_buffer.angle_rad
 	moveset.update_motion_data(movement_angle, _locomotion_buffer)
 	var new_anim_name: String = _locomotion_buffer.animation_name
+	var new_anim_heading: float = _locomotion_buffer.heading_rad 
 	var new_anim_angle: float = _locomotion_buffer.angle_rad
 	
 	var current_angle_compensation: float = _calc_angular_compensation(

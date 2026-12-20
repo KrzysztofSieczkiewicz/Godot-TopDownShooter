@@ -1,6 +1,12 @@
 [gd_resource type="Resource" script_class="ILocomotionSet" format=3 uid="uid://ygp58fmik51j"]
 
+[ext_resource type="Script" uid="uid://ypihbo3f6yyn" path="res://Player/Model/AnimationManager/LocomotionSets/LocomotionAnimation.gd" id="1_l2xj3"]
 [ext_resource type="Script" uid="uid://c1uwjbvdkt0vi" path="res://Player/Model/AnimationManager/LocomotionSets/ILocomotionSet.gd" id="1_vunvb"]
+
+[sub_resource type="Resource" id="Resource_2yf5w"]
+script = ExtResource("1_l2xj3")
+animation_name = &"sprinting"
+metadata/_custom_type_script = "uid://ypihbo3f6yyn"
 
 [resource]
 script = ExtResource("1_vunvb")
@@ -9,10 +15,11 @@ acceleration = 0.1
 decceleration = 0.25
 is_multidirectional = false
 animation_blending_time = 2.0
-animations = Dictionary[int, StringName]({
-0: &"sprint_f"
+animations = Dictionary[int, ExtResource("1_l2xj3")]({
+0: SubResource("Resource_2yf5w")
 })
 _baked_radians = PackedFloat32Array(0)
-_baked_names = Array[StringName]([&"sprint_f"])
+_baked_names = Array[StringName]([&""])
+_baked_headings = PackedFloat32Array(0)
 _baked_speeds = PackedFloat32Array(10)
 metadata/_custom_type_script = "uid://c1uwjbvdkt0vi"
