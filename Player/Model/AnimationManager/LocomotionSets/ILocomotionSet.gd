@@ -64,7 +64,7 @@ func _bake_all_angles_in_radians():
 		var key = 0 if animations.has(0) else animations.keys()[0]
 		_baked_radians.append(0.0)
 		_baked_names.append(animations[key].animation_name)
-		_baked_headings.append(deg_to_rad(animations[key].animation_heading_deg))
+		_baked_headings.append(0.0)
 		_baked_speeds.append(base_speed)
 		return
 	else: # Handle multi directional locomotion

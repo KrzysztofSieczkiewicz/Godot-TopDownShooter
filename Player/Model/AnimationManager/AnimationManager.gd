@@ -1,7 +1,7 @@
 class_name AnimationManager
 extends Node
 
-@export var cursor_responsiveness := 50.0
+@export var cursor_responsiveness := 70.0
 
 @onready var locomotion_animation_player: AnimationPlayer = $LocomotionAnimator
 @onready var torso_animation_player: AnimationPlayer = $TorsoAnimator
@@ -31,16 +31,58 @@ func update_locomotion(
 	facing_basis: Basis,
 	delta: float
 ) -> void:
+	var curr_anim_name: String = _locomotion_buffer.animation_name
+	var curr_anim_angle: float = _locomotion_buffer.angle_rad
+	var curr_anim_heading: float = _locomotion_buffer.heading_rad
+	
 	var local_velocity: Vector3 = facing_basis.inverse() * world_velocity
 	var movement_angle: float = atan2(local_velocity.x, -local_velocity.z)
 	
-	var curr_anim_name: String = _locomotion_buffer.animation_name
-	var curr_anim_heading: float = _locomotion_buffer.heading_rad
-	var curr_anim_angle: float = _locomotion_buffer.angle_rad
 	moveset.update_motion_data(movement_angle, _locomotion_buffer)
 	var new_anim_name: String = _locomotion_buffer.animation_name
-	var new_anim_heading: float = _locomotion_buffer.heading_rad 
 	var new_anim_angle: float = _locomotion_buffer.angle_rad
+	var new_anim_heading: float = _locomotion_buffer.heading_rad
+	
+	var heading_angle_delta: float
+	
+	if curr_anim_name != new_anim_name:
+		var blend_time: float = moveset.animation_blending_time ### TODO: handle moveset changing
+		
+		### Confirmed that calculates properly - by what angle must the animation be rotated to preserve "animation heading"
+		heading_angle_delta = angle_difference(curr_anim_heading, new_anim_heading)
+		
+		var active_comp: float = _calc_angular_compensation(
+			_locom_blend_duration,
+			_locom_blend_time_remaining,
+			_locom_angle_compensation_base)
+		
+		_locom_blend_duration = blend_time
+		_locom_blend_time_remaining = blend_time
+		_locom_angle_compensation_base = wrapf(active_comp - heading_angle_delta, -PI, PI)
+		_play_synced(new_anim_name, blend_time)
+		
+	var current_angle_compensation: float = _calc_angular_compensation(
+		_locom_blend_duration, 
+		_locom_blend_time_remaining, 
+		_locom_angle_compensation_base
+	)
+	
+	### Confirmed that calculates properly - values don't exceed expected values
+	var animation_angle_delta = angle_difference(movement_angle, new_anim_angle)
+		
+	var travel_residual: float = angle_difference(_locomotion_buffer.angle_rad, movement_angle)
+	var target_pivot_y = wrapf(-travel_residual + current_angle_compensation, -PI, PI)
+	#var target_pivot_y = wrapf(current_angle_compensation - animation_angle_delta, -PI, PI)
+	
+	print("Current pivot: ", _visual_pivot.rotation.y)
+	print("New pivot rot: ", target_pivot_y)
+		
+	var t: float = 1.0 - exp(-cursor_responsiveness * delta)
+	_visual_pivot.rotation.y = lerp_angle(_visual_pivot.rotation.y, target_pivot_y, t)
+	
+	_locom_blend_time_remaining = maxf(_locom_blend_time_remaining - delta, 0.0)
+	_update_speed_scaling(world_velocity.length(), _locomotion_buffer.speed, delta)
+
 
 
 ### TODO: introduce animation heading - in which direction (angle) is the animated person facing (for unrotated animation)
@@ -55,11 +97,9 @@ func update_locomotion_old(
 	var movement_angle: float = atan2(local_velocity.x, -local_velocity.z)
 	
 	var prev_anim_name: String = _locomotion_buffer.animation_name
-	var prev_anim_heading: float = _locomotion_buffer.heading_rad
 	var prev_anim_angle: float = _locomotion_buffer.angle_rad
 	moveset.update_motion_data(movement_angle, _locomotion_buffer)
 	var new_anim_name: String = _locomotion_buffer.animation_name
-	var new_anim_heading: float = _locomotion_buffer.heading_rad 
 	var new_anim_angle: float = _locomotion_buffer.angle_rad
 	
 	var current_angle_compensation: float = _calc_angular_compensation(
@@ -98,7 +138,7 @@ func update_locomotion_old(
 	_locom_blend_time_remaining = maxf(_locom_blend_time_remaining - delta, 0.0)
 	_update_speed_scaling(world_velocity.length(), _locomotion_buffer.speed, delta)
 
-### Rework and review again
+### Rework and review again - you don't know what it does
 func _compute_next_compensation_base(current_comp: float, slot_delta: float) -> float:
 	# Near-180° flips sit on the ±PI ambiguity seam; let the animation crossfade carry them.
 	if absf(slot_delta) >= REVERSAL_ANGLE_THRESHOLD:
@@ -133,6 +173,17 @@ func _update_speed_scaling(char_speed: float, anim_move_speed: float, delta: flo
 		target_scale,
 		delta
 	)
+
+
+func _progress_locomotion_angle_compensation(
+	blend_duration: float,
+	blend_time_remaining: float,
+	curr_blend_heading_compensation: float
+) -> float:
+	if blend_duration <= 0.0 or blend_time_remaining <= 0.0:
+		return 0.0
+	var progress: float = 1.0 - (blend_time_remaining / blend_duration)
+	return curr_blend_heading_compensation * (1.0 - smoothstep(0.0, 1.0, progress))
 
 	
 func _damp_angle(current: float, target: float, stiffness: float, delta: float) -> float:
